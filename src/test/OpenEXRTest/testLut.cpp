@@ -9,6 +9,7 @@
 
 #include "ImfArray.h"
 #include "ImfLut.h"
+#include "Iex.h"
 
 #include <Imath/ImathRandom.h>
 #include <iostream>
@@ -158,6 +159,45 @@ testRgbaLut ()
 }
 
 void
+testInvalidSlice ()
+{
+    Array2D<half> h (3, 3);
+    HalfLut       lut (one);
+
+    Slice slice (
+        HALF, (char*) &h[0][0], sizeof (h[0][0]), sizeof (h[0][0]) * 3, 1, 1);
+
+    auto expectArgExc = [] (auto&& fn) {
+        bool caught = false;
+        try
+        {
+            fn ();
+        }
+        catch (const IEX_NAMESPACE::ArgExc&)
+        {
+            caught = true;
+        }
+        assert (caught);
+    };
+
+    Slice wrongType = slice;
+    wrongType.type  = FLOAT;
+    expectArgExc (
+        [&] { lut.apply (wrongType, Box2i (V2i (0, 0), V2i (1, 1))); });
+
+    Slice zeroSampling     = slice;
+    zeroSampling.xSampling = 0;
+    expectArgExc (
+        [&] { lut.apply (zeroSampling, Box2i (V2i (0, 0), V2i (1, 1))); });
+
+    Slice sampled     = slice;
+    sampled.xSampling = 2;
+    expectArgExc ([&] { lut.apply (sampled, Box2i (V2i (0, 0), V2i (2, 1))); });
+
+    expectArgExc ([&] { lut.apply (slice, Box2i (V2i (1, 0), V2i (0, 1))); });
+}
+
+void
 testRounding ()
 {
     //
@@ -214,6 +254,7 @@ testLut (const std::string&)
 
         testHalfLut ();
         testRgbaLut ();
+        testInvalidSlice ();
         testRounding ();
 
         cout << "ok\n" << endl;

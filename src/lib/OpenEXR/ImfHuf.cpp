@@ -18,7 +18,6 @@
 #include "ImfFastHuf.h"
 #include "ImfHuf.h"
 #include <algorithm>
-#include <cassert>
 #include <cstdint>
 #include <cstring>
 
@@ -367,7 +366,8 @@ hufBuildEncTable (
         {
             scode[j]++;
 
-            assert (scode[j] <= 58);
+            if (scode[j] > 58)
+                throw LogicExc ("Huffman code length exceeds the maximum.");
 
             if (hlink[j] == j)
             {
@@ -388,7 +388,8 @@ hufBuildEncTable (
         {
             scode[j]++;
 
-            assert (scode[j] <= 58);
+            if (scode[j] > 58)
+                throw LogicExc ("Huffman code length exceeds the maximum.");
 
             if (hlink[j] == j) break;
         }

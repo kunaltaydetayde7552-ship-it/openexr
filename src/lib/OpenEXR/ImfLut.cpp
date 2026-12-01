@@ -12,8 +12,8 @@
 //-----------------------------------------------------------------------------
 
 #include "ImfLut.h"
+#include "Iex.h"
 
-#include <assert.h>
 #include <math.h>
 
 OPENEXR_IMF_INTERNAL_NAMESPACE_SOURCE_ENTER
@@ -33,11 +33,23 @@ void
 HalfLut::apply (
     const Slice& data, const IMATH_NAMESPACE::Box2i& dataWindow) const
 {
-    assert (data.type == HALF);
-    assert (dataWindow.min.x % data.xSampling == 0);
-    assert (dataWindow.min.y % data.ySampling == 0);
-    assert ((dataWindow.max.x - dataWindow.min.x + 1) % data.xSampling == 0);
-    assert ((dataWindow.max.y - dataWindow.min.y + 1) % data.ySampling == 0);
+    if (data.type != HALF)
+        THROW (IEX_NAMESPACE::ArgExc, "Slice type is not HALF.");
+
+    if (data.xSampling <= 0 || data.ySampling <= 0)
+        THROW (IEX_NAMESPACE::ArgExc, "Slice sampling rates must be positive.");
+
+    if (dataWindow.min.x > dataWindow.max.x ||
+        dataWindow.min.y > dataWindow.max.y)
+        THROW (IEX_NAMESPACE::ArgExc, "Invalid data window.");
+
+    if (dataWindow.min.x % data.xSampling != 0 ||
+        dataWindow.min.y % data.ySampling != 0 ||
+        (dataWindow.max.x - dataWindow.min.x + 1) % data.xSampling != 0 ||
+        (dataWindow.max.y - dataWindow.min.y + 1) % data.ySampling != 0)
+        THROW (
+            IEX_NAMESPACE::ArgExc,
+            "Data window is incompatible with slice sampling rates.");
 
     char* base = data.base + data.yStride * (dataWindow.min.y / data.ySampling);
 
@@ -85,7 +97,8 @@ RgbaLut::apply (
 
     for (int y = dataWindow.min.y; y <= dataWindow.max.y; ++y)
     {
-        Rgba* pixel = base + static_cast<ptrdiff_t> (dataWindow.min.x) * xStride;
+        Rgba* pixel =
+            base + static_cast<ptrdiff_t> (dataWindow.min.x) * xStride;
 
         for (int x = dataWindow.min.x; x <= dataWindow.max.x; ++x)
         {

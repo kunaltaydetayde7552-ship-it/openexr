@@ -12,7 +12,6 @@
 #include "ImfDeepImageLevel.h"
 #include "ImfDeepImage.h"
 #include "Iex.h"
-#include <cassert>
 
 using namespace IMATH_NAMESPACE;
 using namespace IEX_NAMESPACE;
@@ -165,7 +164,7 @@ DeepImageLevel::insertChannel (
             _channels[name] = new DeepUIntChannel (*this, pLinear);
             break;
 
-        default: assert (false);
+        default: throw ArgExc ("Invalid pixel type for deep image channel.");
     }
 }
 
@@ -196,8 +195,12 @@ DeepImageLevel::renameChannel (const string& oldName, const string& newName)
 {
     ChannelMap::iterator oldChannel = _channels.find (oldName);
 
-    assert (oldChannel != _channels.end ());
-    assert (_channels.find (newName) == _channels.end ());
+    if (oldChannel == _channels.end ())
+        throw LogicExc ("Cannot rename a missing deep image channel.");
+
+    if (_channels.find (newName) != _channels.end ())
+        throw LogicExc (
+            "Cannot rename a deep image channel to an existing name.");
 
     _channels[newName] = oldChannel->second;
     _channels.erase (oldChannel);

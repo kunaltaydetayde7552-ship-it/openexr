@@ -596,6 +596,38 @@ testResizeInvalidDataWindow ()
     img.resize (Box2i (V2i (0, 0), V2i (1, 1)), ONE_LEVEL, ROUND_DOWN);
 }
 
+void
+testInvalidArguments ()
+{
+    cout << "    invalid pixel type and level mode" << endl;
+
+    auto expectArgExc = [] (auto&& fn) {
+        bool caught = false;
+        try
+        {
+            fn ();
+        }
+        catch (const ArgExc&)
+        {
+            caught = true;
+        }
+        assert (caught);
+    };
+
+    FlatImage img;
+
+    expectArgExc ([&] {
+        img.insertChannel ("invalid", static_cast<PixelType> (NUM_PIXELTYPES));
+    });
+
+    expectArgExc ([&] {
+        img.resize (
+            Box2i (V2i (0, 0), V2i (1, 1)),
+            static_cast<LevelMode> (NUM_LEVELMODES),
+            ROUND_DOWN);
+    });
+}
+
 //
 // A data window with a large y origin: min.y * pixelsPerRow() overflows
 // a 32-bit int (8 * 268435456 == 2^31), which used to wrap the virtual
@@ -655,6 +687,7 @@ testFlatImage (const string& tempDir)
         testRenameChannel ();
         testRenameChannels ();
         testResizeInvalidDataWindow ();
+        testInvalidArguments ();
         testOriginOverflow ();
 
         cout << "ok\n" << endl;

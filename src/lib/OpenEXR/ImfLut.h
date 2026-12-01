@@ -45,7 +45,9 @@ public:
     void apply (half* data, int nData, int stride = 1) const;
 
     //---------------------------------------------------------------
-    // Apply the table to a frame buffer slice (see ImfFrameBuffer.h)
+    // Apply the table to a frame buffer slice (see ImfFrameBuffer.h).
+    // Throws Iex::ArgExc if the slice is not a HALF slice or if its sampling
+    // rates are incompatible with dataWindow.
     //---------------------------------------------------------------
 
     IMF_EXPORT

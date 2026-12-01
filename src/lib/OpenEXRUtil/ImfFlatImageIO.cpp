@@ -18,7 +18,6 @@
 #include "ImfTestFile.h"
 #include "ImfTiledInputFile.h"
 #include "ImfTiledOutputFile.h"
-#include <cassert>
 #include <cstring>
 
 using namespace IMATH_NAMESPACE;
@@ -260,7 +259,7 @@ saveFlatTiledImage (
 
             break;
 
-        default: assert (false);
+        default: throw LogicExc ("Invalid level mode in flat image.");
     }
 }
 
@@ -327,7 +326,7 @@ loadFlatTiledImage (const string& fileName, Header& hdr, FlatImage& img)
 
             break;
 
-        default: assert (false);
+        default: throw LogicExc ("Invalid level mode in flat image.");
     }
 
     for (Header::ConstIterator i = in.header ().begin ();

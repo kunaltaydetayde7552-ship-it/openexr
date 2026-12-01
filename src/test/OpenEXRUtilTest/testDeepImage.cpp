@@ -772,6 +772,38 @@ testRoundListSizeUpLimits ()
     });
 }
 
+void
+testInvalidArguments ()
+{
+    cout << "invalid pixel type and level mode" << endl;
+
+    auto expectArgExc = [] (auto&& fn) {
+        bool caught = false;
+        try
+        {
+            fn ();
+        }
+        catch (const ArgExc&)
+        {
+            caught = true;
+        }
+        assert (caught);
+    };
+
+    DeepImage img;
+
+    expectArgExc ([&] {
+        img.insertChannel ("invalid", static_cast<PixelType> (NUM_PIXELTYPES));
+    });
+
+    expectArgExc ([&] {
+        img.resize (
+            Box2i (V2i (0, 0), V2i (1, 1)),
+            static_cast<LevelMode> (NUM_LEVELMODES),
+            ROUND_DOWN);
+    });
+}
+
 //
 // A data window with a large y origin: min.y * pixelsPerRow() overflows
 // a 32-bit int, which used to wrap the virtual base pointers of both the
@@ -845,6 +877,7 @@ testDeepImage (const string& tempDir)
         testSetSampleCountRowOffset ();
         testDeepChannelRowOffset ();
         testRoundListSizeUpLimits ();
+        testInvalidArguments ();
         testShiftPixels ();
         testCropping (tempDir + "deepCropped.exr");
         testRenameChannel ();

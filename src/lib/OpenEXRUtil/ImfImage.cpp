@@ -13,7 +13,6 @@
 #include "Iex.h"
 #include "ImfChannelList.h"
 #include <algorithm>
-#include <cassert>
 #include <climits>
 #include <cstdint>
 
@@ -64,7 +63,7 @@ levelSize (
     int               l,
     LevelRoundingMode levelRoundingMode)
 {
-    assert (l >= 0);
+    if (l < 0) throw LogicExc ("Negative image level number.");
 
     int64_t a = pixelExtent (minCoord, maxCoord);
     if (a == 0) return 0;
@@ -159,7 +158,7 @@ computeNumXLevels (
             n = roundLog2 (w, levelRoundingMode) + 1;
             break;
 
-        default: assert (false);
+        default: THROW (ArgExc, "Invalid image level mode.");
     }
 
     return n;
@@ -188,7 +187,7 @@ computeNumYLevels (
             n = roundLog2 (h, levelRoundingMode) + 1;
             break;
 
-        default: assert (false);
+        default: THROW (ArgExc, "Invalid image level mode.");
     }
 
     return n;

@@ -12,7 +12,6 @@
 #include "ImfFlatImageLevel.h"
 #include "ImfFlatImage.h"
 #include "Iex.h"
-#include <cassert>
 
 using namespace IMATH_NAMESPACE;
 using namespace IEX_NAMESPACE;
@@ -101,7 +100,7 @@ FlatImageLevel::insertChannel (
                 new FlatUIntChannel (*this, xSampling, ySampling, pLinear);
             break;
 
-        default: assert (false);
+        default: throw ArgExc ("Invalid pixel type for flat image channel.");
     }
 }
 
@@ -132,8 +131,12 @@ FlatImageLevel::renameChannel (const string& oldName, const string& newName)
 {
     ChannelMap::iterator oldChannel = _channels.find (oldName);
 
-    assert (oldChannel != _channels.end ());
-    assert (_channels.find (newName) == _channels.end ());
+    if (oldChannel == _channels.end ())
+        throw LogicExc ("Cannot rename a missing flat image channel.");
+
+    if (_channels.find (newName) != _channels.end ())
+        throw LogicExc (
+            "Cannot rename a flat image channel to an existing name.");
 
     _channels[newName] = oldChannel->second;
     _channels.erase (oldChannel);

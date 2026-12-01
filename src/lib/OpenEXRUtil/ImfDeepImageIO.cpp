@@ -20,7 +20,6 @@
 #include "ImfMultiPartInputFile.h"
 #include "ImfPartType.h"
 #include "ImfTestFile.h"
-#include <cassert>
 #include <cstring>
 
 using namespace IMATH_NAMESPACE;
@@ -300,7 +299,7 @@ saveDeepTiledImage (
 
             break;
 
-        default: assert (false);
+        default: throw LogicExc ("Invalid level mode in deep image.");
     }
 }
 
@@ -377,7 +376,7 @@ loadDeepTiledImage (const string& fileName, Header& hdr, DeepImage& img)
 
             break;
 
-        default: assert (false);
+        default: throw LogicExc ("Invalid level mode in deep image.");
     }
 
     for (Header::ConstIterator i = in.header ().begin ();
